@@ -19,7 +19,7 @@ on:
         required: true
         default: true
 env:
-  -DCMAKE_BUILD_TYPE=${BUILD_TYPE}
+  BUILD_TYPE: Release
 
 jobs:
   fetch-aseprite-info:
@@ -118,7 +118,7 @@ jobs:
           fi
 
           cmake -S . -B build -G Ninja \
-            -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
+           -DCMAKE_BUILD_TYPE=${BUILD_TYPE} \
             -DCMAKE_OSX_DEPLOYMENT_TARGET=10.9 \
             -DENABLE_TESTS=OFF \
             -DENABLE_I18N_STRINGS=ON \
@@ -196,6 +196,6 @@ jobs:
         uses: svenstaro/upload-release-action@v2
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
-      - file: aseprite/build/bin/Aseprite-${{ inputs.aseprite_version || needs.fetch-aseprite-info.outputs.release-tag }}-${{ runner.os }}.zip
-        asset_name: Aseprite-${{ inputs.aseprite_version || needs.fetch-aseprite-info.outputs.release-tag }}-${{ runner.os }}.zip
-        tag: ${{ inputs.aseprite_version || needs.fetch-aseprite-info.outputs.release-tag }}
+          file: aseprite/build/bin/Aseprite-${{ inputs.aseprite_version || needs.fetch-aseprite-info.outputs.release-tag }}-${{ runner.os }}.zip
+          asset_name: Aseprite-${{ inputs.aseprite_version || needs.fetch-aseprite-info.outputs.release-tag }}-${{ runner.os }}.zip
+          tag: ${{ inputs.aseprite_version || needs.fetch-aseprite-info.outputs.release-tag }}
