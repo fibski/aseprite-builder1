@@ -197,5 +197,5 @@ jobs:
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
       - file: aseprite/build/bin/Aseprite-${{ inputs.aseprite_version || needs.fetch-aseprite-info.outputs.release-tag }}-${{ runner.os }}.zip
-          asset_name: Aseprite-${{ inputs.aseprite_version || needs.fetch-aseprite-info.outputs.release-tag }}-${{ runner.os }}.zip
-          tag: ${{ inputs.aseprite_version || needs.fetch-aseprite-info.outputs.release-tag }}
+        asset_name: Aseprite-${{ inputs.aseprite_version || needs.fetch-aseprite-info.outputs.release-tag }}-${{ runner.os }}.zip
+        tag: ${{ inputs.aseprite_version || needs.fetch-aseprite-info.outputs.release-tag }}
