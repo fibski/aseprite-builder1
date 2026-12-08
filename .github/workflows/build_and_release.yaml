@@ -6,8 +6,13 @@ on:
       - main
     paths:
       - 'BuildLog.md'
-  workflow_dispatch:
+   workflow_dispatch:
     inputs:
+      aseprite_version:
+        description: Aseprite version (Git tag, e.g. v1.3.14)
+        type: string
+        required: true
+        default: v1.3.14
       publish:
         description: Publish GitHub Release (disable for build-only validation)
         type: boolean
@@ -43,8 +48,8 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ncipollo/release-action@v1.21.0
         with:
-          tag: ${{ needs.fetch-aseprite-info.outputs.release-tag }}
-          body: Aseprite-${{ needs.fetch-aseprite-info.outputs.release-tag }}
+          tag: ${{ inputs.aseprite_version || needs.fetch-aseprite-info.outputs.release-tag }}
+          body: Aseprite-${{ inputs.aseprite_version || needs.fetch-aseprite-info.outputs.release-tag }}
           skipIfReleaseExists: true
           token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -79,7 +84,7 @@ jobs:
       - name: Install Aseprite
         shell: bash
         run: |
-          git clone --recurse-submodules -j8 https://github.com/aseprite/aseprite --branch ${{ needs.fetch-aseprite-info.outputs.release-tag }}
+          git clone --recurse-submodules -j8 https://github.com/aseprite/aseprite --branch ${{ inputs.aseprite_version || needs.fetch-aseprite-info.outputs.release-tag }}
       - name: Install Skia
         working-directory: aseprite
         shell: bash
@@ -169,21 +174,21 @@ jobs:
       - name: Create ZIP archive
         if: runner.os != 'macOS'
         working-directory: aseprite/build/bin
-        run: 7z -tzip a Aseprite-${{ needs.fetch-aseprite-info.outputs.release-tag }}-${{ runner.os }}.zip *
+        run: 7z -tzip a Aseprite-${{ inputs.aseprite_version || needs.fetch-aseprite-info.outputs.release-tag }}-${{ runner.os }}.zip *
       - name: Package and verify macOS archive
         if: runner.os == 'macOS'
         timeout-minutes: 10
         working-directory: aseprite/build/bin
         shell: bash
         env:
-          ARCHIVE_NAME: Aseprite-${{ needs.fetch-aseprite-info.outputs.release-tag }}-${{ runner.os }}.zip
+          ARCHIVE_NAME: Aseprite-${{ inputs.aseprite_version || needs.fetch-aseprite-info.outputs.release-tag }}-${{ runner.os }}.zip
         run: bash "$GITHUB_WORKSPACE/.github/scripts/package-macos.sh" "$ARCHIVE_NAME"
       - name: Upload validation artifact
         if: ${{ github.event_name == 'workflow_dispatch' && !inputs.publish }}
         uses: actions/upload-artifact@v7
         with:
-          name: Aseprite-${{ needs.fetch-aseprite-info.outputs.release-tag }}-${{ runner.os }}-${{ runner.arch }}-attempt${{ github.run_attempt }}
-          path: aseprite/build/bin/Aseprite-${{ needs.fetch-aseprite-info.outputs.release-tag }}-${{ runner.os }}.zip
+          name: Aseprite-${{ inputs.aseprite_version || needs.fetch-aseprite-info.outputs.release-tag }}-${{ runner.os }}-${{ runner.arch }}-attempt${{ github.run_attempt }}
+          path: aseprite/build/bin/Aseprite-${{ inputs.aseprite_version || needs.fetch-aseprite-info.outputs.release-tag }}-${{ runner.os }}.zip
           if-no-files-found: error
           compression-level: 0
       - name: Upload release
