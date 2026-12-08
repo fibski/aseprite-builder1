@@ -6,7 +6,7 @@ on:
       - main
     paths:
       - 'BuildLog.md'
-   workflow_dispatch:
+  workflow_dispatch:
     inputs:
       aseprite_version:
         description: Aseprite version (Git tag, e.g. v1.3.14)
@@ -19,7 +19,7 @@ on:
         required: true
         default: true
 env:
-  BUILD_TYPE: Release
+  -DCMAKE_BUILD_TYPE=${BUILD_TYPE}
 
 jobs:
   fetch-aseprite-info:
@@ -196,6 +196,6 @@ jobs:
         uses: svenstaro/upload-release-action@v2
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
-          file: aseprite/build/bin/Aseprite-${{ needs.fetch-aseprite-info.outputs.release-tag }}-${{ runner.os }}.zip
-          asset_name: Aseprite-${{ needs.fetch-aseprite-info.outputs.release-tag }}-${{ runner.os }}.zip
-          tag: ${{ needs.fetch-aseprite-info.outputs.release-tag }}
+      - file: aseprite/build/bin/Aseprite-${{ inputs.aseprite_version || needs.fetch-aseprite-info.outputs.release-tag }}-${{ runner.os }}.zip
+          asset_name: Aseprite-${{ inputs.aseprite_version || needs.fetch-aseprite-info.outputs.release-tag }}-${{ runner.os }}.zip
+          tag: ${{ inputs.aseprite_version || needs.fetch-aseprite-info.outputs.release-tag }}
